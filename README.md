@@ -6,6 +6,8 @@ streams a grounded, source-cited answer token-by-token in a Streamlit chat UI.
 
 Built for the Amlgo Labs Junior AI Engineer assignment.
 
+**Repository:** https://github.com/itzel27-del/RAG-Chatbot
+
 ---
 
 ## Architecture & flow
@@ -102,8 +104,8 @@ streamlit run app.py
 
 ## Demo
 
-- **Demo video / GIF:** _add link here_
-- **GitHub repository:** _add URL here_
+- **GitHub repository:** https://github.com/itzel27-del/RAG-Chatbot
+- **Demo video:** https://drive.google.com/file/d/12A7L5DJyMyZapxQnHMIvvlk0Pxe4oapj/view?usp=sharing
 
 ---
 

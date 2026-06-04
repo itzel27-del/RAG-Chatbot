@@ -190,6 +190,23 @@ def chunk_text(text: str) -> list[dict[str, Any]]:
 
     flush()
     chunks = merge_small_chunks(chunks)
+    chunks = add_embed_text(chunks)
+    return chunks
+
+
+def add_embed_text(chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Add an 'embed_text' field = section heading + body, used only for embedding.
+
+    Prepending the heading makes section-number / section-name queries (e.g.
+    "Section 16", "limitation of liability") retrievable, while the displayed
+    'text' stays clean for the UI and the LLM context.
+    """
+    for c in chunks:
+        section = c.get("section", "")
+        if section and section != "Preamble":
+            c["embed_text"] = f"Section {section}\n\n{c['text']}"
+        else:
+            c["embed_text"] = c["text"]
     return chunks
 
 

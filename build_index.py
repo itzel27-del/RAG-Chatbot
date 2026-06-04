@@ -30,7 +30,9 @@ def main() -> None:
 
     print("[2/3] Embedding chunks...")
     embedder = Embedder()
-    texts = [c["text"] for c in chunks]
+    # Embed section-heading-prefixed text so section-name/number queries match;
+    # the clean 'text' is what gets shown to the user and the LLM.
+    texts = [c.get("embed_text", c["text"]) for c in chunks]
     embeddings = embedder.embed(texts, show_progress=True)
     print(f"      -> embeddings shape {embeddings.shape} ({embedder.model_name})")
 

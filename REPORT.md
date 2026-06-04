@@ -36,6 +36,9 @@ kept whole. Output: `chunks/chunks.jsonl` with `{id, text, word_count, section, 
   similarity. Exact (non-approximate) search is ideal at this corpus size (50 vectors) and needs no
   external server. Persisted as `vectordb/index.faiss` + `vectordb/metadata.pkl` (chunk metadata
   aligned by vector id).
+- **Section-heading boost:** each chunk is embedded as *"Section &lt;heading&gt; + body"* (the
+  `embed_text` field), while the clean body is what the UI and LLM see. This makes both
+  section-*name* and section-*number* queries (e.g. "Section 16") retrievable — see Q6.
 
 ## 3. Prompt format & generation logic
 
@@ -97,13 +100,23 @@ Retrieved: nearest-but-irrelevant passages (§2, §1, §10…).
 Response: *"I don't have enough information in the provided document to answer that."* ✅ Correct
 refusal — demonstrates the anti-hallucination guard working as designed.
 
+**Q6 (section-comparison) — "What is the difference between Section 16 and Section 17?"**
+Retrieved: §17 Release + §16 Limitation of Liability.
+Response: correctly contrasts §16 (Disclaimer of Warranties; Limitation of Liability) with §17
+(Release of claims arising from user disputes). ✅ Works because section headings are prepended to
+the embedded text (the `embed_text` boost in §2). *Earlier, without that boost, a bare section-number
+query retrieved §17 only and the model correctly refused rather than fabricating a comparison — a
+good illustration of the grounding guard.*
+
 ## 5. Hallucinations, limitations & latency
 
 - **Hallucination control:** strict grounding prompt + explicit refusal path + low temperature.
   Residual risk: if an irrelevant chunk is retrieved with high score, the model may still attempt an
   answer; the refusal instruction mitigates this.
-- **Retrieval limits:** exact search over 50 chunks; broad/ambiguous queries can surface a
-  less-specific section. Increasing `top_k` helps recall at some cost to precision.
+- **Retrieval limits:** exact search over 50 chunks. Section-name/number queries are handled via
+  the heading-boost above (Q6). The remaining weak spot is exact legal references buried mid-clause
+  (e.g. "§ 70A-2-401"); a hybrid **BM25 + vector** retriever with a cross-encoder re-ranker would
+  close that gap. Increasing `top_k` also helps recall at some cost to precision.
 - **Hosted-LLM dependency:** generation needs internet + a Groq key; the retrieval layer is fully
   offline. No data leaves the machine except the query + retrieved passages sent to Groq.
 - **Latency:** first run downloads MiniLM (~80 MB) and builds the index (~5–20 s, one-off).
