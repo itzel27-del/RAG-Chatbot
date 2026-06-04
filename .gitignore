@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Model / HF caches
+.cache/
+*.bin
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Keep folder structure but ignore large generated artifacts if desired.
+# (We DO commit vectordb/ and chunks/ so the app runs out-of-the-box.)
